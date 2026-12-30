@@ -63,3 +63,35 @@ The next areas to investigate are sustained frame pacing and macOS game output. 
 ## Development
 
 Run `bash verify.sh` with Python 3.11+, Node and a C++17 compiler. Apple SDK checks require macOS and Xcode. Run `python3 package.py` to create a source ZIP and checksum in `dist/`. See [release steps](PUBLISH.md) for review and GitHub instructions.
+
+## Licence
+
+X360 Studio's original code is licensed under the
+[GNU General Public License v3.0 only](LICENSE).
+
+Contributions, improvements and community forks
+are welcome.
+
+Third-party components retain their respective
+licences and copyright notices.
+
+## Credits
+
+Special thanks to the developers and contributors
+behind ReXGlue, XeniOS, Wolverine iOS, MoltenVK,
+extract-xiso and Slang.
+
+See [Third-Party Notices](THIRD-PARTY-NOTICES.md)
+for acknowledgements and source references.
+
+## Support the project
+
+If you find X360 Studio useful, consider starring
+the repository, sharing it with the community and
+contributing compatibility reports.
+
+- [Report an issue](https://github.com/josealexbenny/X360-Studio/issues)
+- [Join discussions](https://github.com/josealexbenny/X360-Studio/discussions)
+
+Please share the repository link instead of
+redistributing generated game files.
