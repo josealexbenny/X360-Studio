@@ -1,0 +1,414 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:">
+<title>X360 Studio • Touch designer</title>
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}html,body{margin:0;overflow:hidden;background:transparent;color:white;font-family:-apple-system,system-ui,sans-serif}#app,#art,#hud{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+#app{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);width:auto;height:auto}
+#art{background:#0a1624;transform:scale(1.08)}#art svg,#hud svg{display:block;width:100%;height:100%}#hud{position:absolute;outline:none}#hud [data-act]{cursor:pointer}#hud [data-act]:hover{filter:brightness(1.12)}#prompt{display:none;position:fixed;z-index:4;inset:0;background:#030811a8;align-items:flex-start;justify-content:center;padding-top:7vh}
+form{padding:19px;border:1px solid #ffffff45;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);background:#101f2fef;border-radius:20px;width:min(375px,92%);box-shadow:0 20px 50px #02040660}input,button{font:inherit;border:0;border-radius:25px;padding:12px;color:white;background:#263440}input{display:block;background:#080f18;width:100%;margin:14px 0;user-select:text;-webkit-user-select:text;touch-action:auto}
+button{background:#29343e;cursor:pointer}button:last-child{background:#83f7d8;color:#17191d;float:right;font-weight:700}#portrait{display:none;position:fixed;inset:0;place-items:center;background:#091523f2;color:#d6fbac;text-align:center;padding:10%}
+@media (orientation:portrait){#portrait{display:grid}}
+</style></head><body><div id="art"></div><div id="app"><div id="hud"></div></div>
+<div id="portrait">Rotate to landscape to use the touch designer.</div>
+<div id="prompt"><form id="form"><strong id="caption"></strong><input maxlength="16" id="name" autocomplete="off"><button type="button" id="cancelName">Cancel</button><button type="submit">Apply</button></form></div>
+<input type="file" id="file" accept=".json,application/json" hidden style="display:none">
+<script>
+const embedded=window.studioInit||null,mac=typeof window.macLayout==='string'
+const desktop=action=>window.webkit.messageHandlers.layout.postMessage({action,config:clean(config)})
+const decode=str=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(str),c=>c.charCodeAt(0))))
+function importB64(str){try{loadData(decode(str))}catch{toast('Invalid JSON or file over 64 KB.')}}
+const by=id=>document.getElementById(id);
+const icons={
+ fire:'M3 18L6 21L17 10L14 7ZM12 9L15 12M14 7Q17 3 21 3Q21 7 17 10M2 13L7 8M11 22L16 17',
+ handbrake:'M5 12A7 7 0 1 0 19 12A7 7 0 1 0 5 12M4 5Q-1 12 4 19M20 5Q25 12 20 19M10 16V8H13A2.25 2.25 0 0 1 13 12.5H10',
+ aim:'M12 1V6M12 18V23M1 12H6M18 12H23M12 4A8 8 0 1 1 11.9 4M11 12H13',
+ bolt:'M14 1L4 14H11L10 23L20 10H13Z',
+ shield:'M12 2L21 6V12Q21 18 12 22Q3 18 3 12V6ZM8 12L11 15L16 9',
+ jump:'M3 21H21M12 16V3M5 10L12 3L19 10',
+ use:'M11 19V21H3V3H11V6M8 12H22M17 7L22 12L17 17',
+ blade:'M4 20L8 16M4 12L12 20M7 15L18 3L22 2L21 7L10 18',
+ reload:'M21 10A9 9 0 1 0 19 18M21 4V10H15',
+ star:'M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z',
+ car:'M3 11L6 5H18L21 11V19H18V17H6V19H3ZM3 11H21M6 14H8M16 14H18',
+ pedal:'M5 2H19V22H5ZM9 7H15M9 12H15M9 17H15',
+ cross:'M12 2V22M5 8H19', hand:'M5 12V8Q5 6 7 7V12M7 12V4Q9 2 10 4V11M10 11V3Q12 1 13 3V11M13 11V5Q15 3 16 5V12L18 10Q21 9 21 12L18 19Q12 24 7 19L3 13Q3 10 5 12', flame:'M12 2Q20 10 19 15Q19 22 12 22Q4 22 5 15L10 8L11 13Z', map:'M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22',
+ pause:'M8 4V20M16 4V20',
+ wheel:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+ foot:'M14 2a2 2 0 1 0 .01 0M5 13L7 8L12 7L16 12L20 13M12 7L10 14L15 17L17 22M10 14L8 19L4 22',
+ bike:'M6 12a5 5 0 1 0 .01 0M18 12a5 5 0 1 0 .01 0M6 17L10 9H16L18 17M16 9L15 5H12M7 8H10',
+ boat:'M12 2V15H3ZM15 7L21 15H15ZM2 18H22L19 22H5Z',
+ edit:'M4 16L16 4L20 8L8 20L3 21ZM14 6L18 10',
+ check:'M4 12L10 18L21 6', close:'M5 5L19 19M5 19L19 5',load:'M12 16V2M6 8L12 2L18 8M3 16V21H21V16',
+ save:'M12 2V15M6 9L12 15L18 9M3 16V21H21V16'
+};
+const marks=['',...['fire','aim','handbrake','bolt','shield','jump','use','blade','reload','star','car','pedal','cross','hand','flame','map','pause']], keys=['A','B','X','Y','LB','RB','LT','RT','L3','R3','↑','↓','←','→','View','Menu','LS','Switch','RS','Combo'], dirs=['↑','↓','←','→'],names=['On foot','Car','Bike','Combat'],targets=['L3','A','RT','RT+A','RB','LB','B','X','Y'];
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),clip=(x,l,h,d)=>typeof x==='number'&&isFinite(x)?clamp(x,l,h):d;
+function fresh(){return {format:'X360Touch1',active:0,labels:'all',wheel:false,sensitivity:1,slots:names.map((name,i)=>({name,enabled:true,sprint:false,target:'L3',right:'swipe',buttons:{}}))}}
+function clean(o){
+ if(o?.format!=='X360Touch1'||!Array.isArray(o.slots)||o.slots.length!==4)throw Error('Expected an X360 Studio layout file')
+ const c=fresh(),str=(v,d)=>typeof v==='string'?v.replace(/[\x00-\x1f]/g,'').slice(0,16).trim()||d:d
+ c.labels=['all','custom','off'].includes(o.labels)?o.labels:'all'
+ c.wheel=o.wheel===true;c.sensitivity=clip(o.sensitivity,.3,3,1)
+ c.slots.forEach((s,i)=>{
+   const r=o.slots[i];if(!r||!r.buttons||typeof r.buttons!=='object')throw Error('Incomplete layout')
+   s.name=str(r.name,s.name);s.enabled=!i||r.enabled!==false;s.sprint=r.sprint===true;s.target=targets.includes(r.target)?r.target:'L3';s.right=['swipe','fixed','floating','off'].includes(r.right)?r.right:'swipe'
+   keys.forEach(k=>{const b=r.buttons[k];if(!b||typeof b!=='object')return
+    const d={name:str(b.name,''),size:clip(b.size,.55,2,1),alpha:clip(b.alpha,0,1,.81),icon:marks.includes(b.icon)?b.icon:'',pedal:['LT','RT'].includes(k)&&b.pedal===true,hidden:b.hidden===true,letter:b.letter!==false,shape:['auto','circle','pill','rounded','icon'].includes(b.shape)?b.shape:'auto'};if(k!=='LS'&&k!=='RS'&&k!=='Switch'&&k!=='Combo'&&keys.slice(0,16).includes(b.input))d.input=b.input
+    if(typeof b.x==='number'&&typeof b.y==='number'){d.x=clip(b.x,0,1,.5);d.y=clip(b.y,0,1,.5)}
+    s.buttons[k]=d
+   })
+ })
+ if(c.wheel&&!c.slots.slice(1).some(s=>s.enabled))c.slots[1].enabled=true
+ if(c.wheel&&Number.isInteger(o.active)&&c.slots[o.active]?.enabled)c.active=o.active
+ return c
+}
+let config=fresh(),saved,editing=!!embedded,tab=0,pick='RT',side='left',mode='',message='',msgTimer;
+try{const raw=embedded?embedded.config:mac?(window.macLayout?decode(window.macLayout):null):JSON.parse(localStorage.getItem('x360touch1'));if(raw)config=clean(raw)}catch{}
+function snapshot(){return JSON.stringify(config)}
+const undoStack=[],redoStack=[]
+let collapsed=false,chooser=''
+function recordChange(before){
+ if(!editing||before===snapshot())return
+ undoStack.push(before)
+ if(undoStack.length>40)undoStack.shift()
+ redoStack.length=0
+}
+function restoreChange(from,to){
+ if(!editing||drag||!from.length)return
+ chooser='';to.push(snapshot());config=JSON.parse(from.pop())
+ if(!config.wheel&&pick==='Switch')pick='RT'
+ draw()
+}
+window.onkeydown=e=>{
+ if(!editing||by('prompt').style.display==='flex'||!(e.metaKey||e.ctrlKey)||e.key.toLowerCase()!=='z')return
+ e.preventDefault();action(e.shiftKey?'redo':'undo')
+}
+saved=snapshot()
+const slot=()=>config.slots[config.active],btn=k=>slot().buttons[k]||(slot().name==='Car'&&['LT','RT'].includes(k)?{name:k==='LT'?'Brake':'Gas',pedal:true}:{}),attr=(k,d)=>Object.assign(slot().buttons[k]??=btn(k),d)
+const visible=k=>(['LS','RS'].includes(k)||!btn(k).hidden)&&(k!=='Switch'||config.wheel)&&(k!=='RS'||['fixed','floating'].includes(slot().right))&&(k!=='Combo'||!!slot().buttons.Combo)
+let W=1200,H=800,d=70,hudInset=60,hh=740,drag=null,joy=null,cam=null,rightJoy=null,wheel=null,down=new Map(),camX=0,camY=0;
+function geometry(k){
+ let b=btn(k),z=d*(b.size||1),r=Math.max(d*1.07,Math.min(.145*W,2.1*d)),y=Math.min(hh*.51,hh-4.2*d),g=1.13*d;
+ const cx=W-r
+ const p={'↑':[r,y-g],'↓':[r,y+g],'←':[r-g,y],'→':[r+g,y],Y:[cx,y-g],A:[cx,y+g],X:[cx-g,y],B:[cx+g,y],LT:[r+2.32*d,y-.58*d],LB:[r+2.32*d,y+.58*d],RT:[cx-2.32*d,y-.58*d],RB:[cx-2.32*d,y+.58*d],LS:[r,hh-1.31*d],L3:[r+1.91*d,hh-.78*d],R3:[cx-1.91*d,hh-.78*d],View:[W/2-.77*d,hh-.78*d],Menu:[W/2+.77*d,hh-.78*d],Switch:[r+3.51*d,hh-2.36*d],RS:[cx-1.55*d,hh-1.18*d],Combo:[W/2,hh-1.58*d]}[k]
+ if(b.pedal&&slot().name==='Car'){p[0]=cx+(k==='LT'?-.54:.94)*d;p[1]=hh-1.26*d}
+ if(k==='LS')z*=2.2;if(k==='RS')z*=1.55
+ if(['L3','R3','Switch'].includes(k))z*=.86
+ const wide=['View','Menu','Combo'].includes(k),shape=b.shape||'auto',pedal=b.pedal&&shape==='auto'
+ const w=z*(pedal?1.08:shape==='pill'?1.60:shape==='circle'||shape==='rounded'||shape==='icon'?1:wide?1.36:1),h=z*(pedal?1.85:shape==='pill'?.72:shape==='circle'||shape==='rounded'||shape==='icon'?1:wide?.72:1)
+ return {x:clamp(b.x==null?p[0]:b.x*W,w/2+5,(k==='LS'?W/2:W)-w/2-5),y:hudInset+clamp(b.y==null?p[1]:b.y*hh,h/2+5,hh-h/2-5),w,h,z}
+}
+function direction(x,y){if(Math.hypot(x,y)<d*.33)return -1;const i=Math.abs(x)>Math.abs(y)?(x>0?3:2):(y>0?1:0);return config.slots[i].enabled?i:-1}
+const lime='#83f7d8',white='#f8f6f0',sub='#b6c4d2',ink='#17191d',muted='#2a343e';
+let out='',zones=[]
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function rect(x,y,w,h,r,bg,stroke='none',sw=1,alpha=1){out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+bg+'" stroke="'+stroke+'" stroke-width="'+sw+'" opacity="'+alpha+'"/>'}
+function txt(x,y,t,size=16,col=white,align='start',bold=500,more=''){out+='<text x="'+x+'" y="'+(y+size*.35)+'" font-size="'+size+'" fill="'+col+'" text-anchor="'+align+'" font-weight="'+bold+'" '+more+'>'+esc(t)+'</text>'}
+function icon(x,y,k,s=23,col=white){out+='<path d="'+icons[k]+'" transform="translate('+(x-s/2)+' '+(y-s/2)+') scale('+(s/24)+')" stroke="'+col+'" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>'}
+function zone(x,y,w,h,id){zones.push({x,y,w,h,id});out+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="transparent" data-act="'+esc(id)+'"/>'}
+function pill(x,y,w,h,t,id,active=false,k=''){
+ rect(x,y,w,h,h/2,active?'url(#mint)':'url(#pearl)',active?'#bafdec':'#516573',1,active?1:.93)
+ if(k)icon(x+22,y+h/2,k,19,active?ink:white)
+ txt(x+w/2+(k?11:0),y+h/2,t,Math.min(id.startsWith("labels:")?15:17,(w-(k?35:13))/Math.max(1,t.length)*1.7),active?ink:white,'middle',650);zone(x,y,w,h,id)
+}
+function button(k){
+ if(k==='Switch'&&wheel)return;if(!visible(k)&&(!editing||k!==pick))return
+ let {x,y,w,h,z}=geometry(k),b=btn(k),sel=editing&&tab===0&&k===pick,pressed=[...down.values()].includes(k)||!!(joy?.sprint&&slot().target.split('+').includes(k))
+ if(k==='LS'&&joy){x=joy.x;y=joy.y}if(k==='RS'&&rightJoy){x=rightJoy.x;y=rightJoy.y}
+ let alpha=visible(k)?b.alpha??.81:.30
+ out+='<g opacity="'+(editing?Math.max(.52,alpha):alpha)+'">'
+ let r=b.shape==='rounded'?Math.min(w,h)*.25:(b.pedal&&(!b.shape||b.shape==='auto'))?w*.2:Math.min(w,h)/2
+ if(sel)rect(x-w/2-6,y-h/2-6,w+12,h+12,r+6,'none',lime,3)
+ const mark=b.icon||(k==='Switch'?'wheel':b.pedal?'pedal':'')
+ const custom=config.labels!=='off'&&!!b.name
+ const letter=config.labels==='all'&&b.letter!==false
+ const title=custom?b.name:letter?(k==='Switch'?slot().name:k==='Combo'?'LB+RB':b.input||k):''
+ if(b.shape!=='icon'||(!title&&!mark)||sel)rect(x-w/2,y-h/2,w,h,r,pressed?lime:'url(#glass)',pressed?lime:k==='Switch'?'#bcf986':'#f1f8ff',1.4)
+ let c=pressed?ink:white
+ if(k==='LS'||k==='RS'){
+  const stick=k==='LS'?joy:rightJoy,ox=(stick?.dx||0)*w*.32,oy=(stick?.dy||0)*w*.32
+  rect(x+ox-w*.175,y+oy-w*.175,w*.35,w*.35,w*.175,stick?.sprint?lime:'#e5f4ff',white,1,.64)
+  if(custom)txt(x,y+w*.33,b.name,Math.min(15,w/b.name.length),white,'middle',600)
+ }else{
+  const secondary=custom&&letter&&k!=='Switch'
+  const base=Math.min(w,h)
+  if(mark)icon(x,y-(title?h*(secondary?.22:.155):0),mark,base*(title?.35:.59),c)
+  const fs=Math.min(base*(mark?.224:custom?.265:.35),w*1.38/Math.max(1,title.length))
+  if(title)txt(x,y+h*(mark?(secondary?.077:.205):secondary?-.113:0),title,fs,c,'middle',650)
+  if(secondary)txt(x,y+h*(mark?.30:.153),b.input||(k==='Combo'?'LB+RB':k),base*.16,pressed?ink:'#deecfc','middle',600)
+ }
+ out+='</g>';zone(x-w/2,y-h/2,w,h,'control:'+k)
+}
+function wheelMenu(){
+ let {x,y}=geometry('Switch')
+ const dis=d,r=d*.45,gold='#bcf986',pad=dis+r+3
+ x=clamp(x,pad,W-pad);y=clamp(y,pad,H-pad)
+ for(let i=0;i<4;i++)if(config.slots[i].enabled){
+  const px=x+[0,0,-dis,dis][i],py=y+[-dis,dis,0,0][i],on=wheel.index===i,t=config.slots[i].name,col=on?ink:white
+  rect(px-r,py-r,2*r,2*r,r,on?gold:'#10191f',on||config.active===i?gold:'#c7d1d8',on?2:1.4,on?1:.9)
+  const ic=new Map([['On foot','foot'],['Foot','foot'],['Car','car'],['Bike','bike'],['Boat','boat'],['Combat','shield']]).get(t)
+  if(ic)icon(px,py-.32*r,ic,r*.65,col)
+  else txt(px,py-.32*r,dirs[i],r*.56,col,'middle',600)
+  txt(px,py+.38*r,t,Math.min(r*.40,2.42*r/t.length),col,'middle',650)
+ }
+ const hub=d*.27
+ rect(x-hub,y-hub,hub*2,hub*2,hub,ink,'#d0d8de',1.4,.9);icon(x,y,'close',hub,white)
+}
+function panel(){
+ const pw=390,x=side==='left'?24:W-pw-24,l=x+23,R=x+pw-23,w=pw-46
+ zone(x,88,pw,683,'panel');rect(x,88,pw,683,36,'url(#inspector)','#b3cfda',1.25,.96);rect(x+2,90,pw-4,679,34,'none','#ffffff',1,.12)
+ rect(x+15,102,pw-30,60,30,'#0b1119','#344150')
+ ;['Button','Layouts','Settings'].forEach((t,i)=>pill(l+i*117,110,110,44,t,'tab:'+i,tab===i))
+ function title(t){txt(l,194,t,24,white,'start',700)}
+ function label(y,t){txt(l,y,t,14,sub,'start',650)}
+ function box(y,t,id){rect(l,y,w,46,23,muted,'#4c5c69');txt(l+15,y+23,t,Math.min(18,280/t.length));icon(R-24,y+23,'edit',20,sub);zone(l,y,w,46,id)}
+ function toggle(y,t,id,v){txt(l,y,t,18);rect(R-54,y-15,54,30,15,v?lime:'#4b5a65');rect(R-(v?27:51),y-12,24,24,12,v?ink:white);zone(l,y-22,w,44,id)}
+ function slider(y,t,id,v,a,b){txt(l,y,t,17);txt(R,y,Math.round(v*100)+'%',17,lime,'end',650);const u=(v-a)/(b-a);rect(l,y+26,w,6,3,'#415361');rect(l,y+26,w*u,6,3,lime);rect(l+w*u-10,y+19,20,20,10,white);zone(l-6,y+9,w+12,44,'slide:'+id)}
+ if(tab===0){
+  const b=btn(pick)
+  const stick=pick==='LS'||pick==='RS',normal=!stick&&!['Switch','Combo'].includes(pick)
+  const display={LS:'Move stick',RS:'Right stick',Combo:'Combo',Switch:'Switcher',LT:'Left trigger',RT:'Right trigger'}
+  const cap=k=>k?k[0].toUpperCase()+k.slice(1):'None'
+  if(chooser){
+   title(chooser==='icon'?'Choose icon':chooser==='input'?'Map input':'Button shape')
+   pill(R-84,171,84,46,'Back','back')
+   const opts=chooser==='icon'?marks:chooser==='input'?keys.slice(0,16):['auto','circle','pill','rounded','icon',...(['LT','RT'].includes(pick)?['pedal']:[])]
+   const cols=chooser==='input'?4:3,cw=(w+6)/cols
+   const cur=chooser==='icon'?b.icon||'':chooser==='input'?b.input||pick:b.pedal?'pedal':b.shape||'auto'
+   opts.forEach((v,i)=>{
+    const px=l+i%cols*cw,py=237+Math.floor(i/cols)*85,on=cur===v,fg=on?ink:white,cx=px+(cw-6)/2
+    rect(px,py,cw-6,77,22,on?lime:'url(#pearl)',on?lime:'#637682')
+    if(chooser==='icon'&&v)icon(cx,py+25,v,29,fg)
+    if(chooser==='shape'){
+     if(v==='icon')icon(cx,py+25,'star',26,fg)
+     else{const wide=v==='pill'||v==='auto',ww=wide?50:v==='pedal'?20:28
+      rect(cx-ww/2,py+11,ww,28,['rounded','pedal'].includes(v)?6:14,'none',fg,2)}
+    }
+    const name=chooser==='input'?v:chooser==='shape'&&v==='icon'?'No frame':cap(v)
+    txt(cx,py+(chooser==='input'||!v?38:57),name,chooser==='input'?21:Math.min(16,144/name.length),fg,'middle',600)
+    zone(px,py,cw-6,77,chooser+':'+v)
+   })
+   return
+  }
+  title(display[pick]||'Button  '+pick)
+  pill(R-106,170,49,47,'‹','prev');pill(R-50,170,50,47,'›','next')
+  label(242,'TEXT ON ALL LAYOUTS')
+  ;[['all','All text'],['custom','Custom only'],['off','No text']].forEach(([id,t],i)=>pill(l+i*116,257,111,44,t,'labels:'+id,config.labels===id))
+  label(326,'CUSTOM LABEL')
+  box(340,b.name||'Add a label','label')
+  if(!stick){
+   const shape=b.pedal?'Pedal':b.shape==='icon'?'No frame':cap(b.shape||'auto')
+   pill(l,398,169,49,b.icon?cap(b.icon):'Choose icon','choose:icon',false,b.icon)
+   pill(l+176,398,168,49,'Shape · '+shape,'choose:shape')
+  }else txt(l,421,pick==='LS'?'Centers under your thumb.':'Set its mode in Settings.',17,sub)
+  slider(472,'Size','size',b.size??1,.55,2);slider(540,'Opacity','alpha',b.alpha??.81,0,1)
+  if(!stick){
+   if(config.labels==='all')toggle(617,'Show input name','letter',b.letter!==false)
+   else txt(l,617,config.labels==='off'?'All button text is hidden.':'Only custom labels are shown.',16,sub)
+   if(normal)pill(l,650,w,46,'Map input  ·  '+(b.input||pick),'choose:input')
+  }
+  if(normal||pick==='Combo'){
+   pill(l,709,196,45,visible(pick)?'Visible · On':'Visible · Off','visible',visible(pick))
+  }
+  pill(R-136,709,136,45,'Reset button','reset')
+ }else if(tab===1){
+  title('Quick switch')
+  toggle(244,'Directional switch','wheel',config.wheel)
+  txt(l,290,config.wheel?'Select a layout to edit. Tap the pencil':'One layout is active. Your other',17,sub)
+  txt(l,314,config.wheel?'to rename it. Turn unused slots off.':'layouts stay saved while hidden.',17,sub)
+  config.slots.forEach((s,i)=>{
+   const y=349+i*77,active=config.active===i,allowed=!i||config.wheel
+   out+='<g opacity="'+(allowed?1:.35)+'">'
+   rect(l,y,w,63,31.5,active?'#273c33':muted,active?lime:'#3f4f5b')
+   txt(l+22,y+31,dirs[i],24,active?lime:white,'middle',600)
+   txt(l+50,y+31,s.name,Math.min(18,252/s.name.length),active?lime:white,'start',600)
+   icon(R-94,y+31,'edit',21,sub)
+   if(i){rect(R-60,y+17,48,28,14,s.enabled?lime:'#556371');rect(R-(s.enabled?37:57),y+20,22,22,11,s.enabled?ink:white)}
+   else txt(R-36,y+31,'Main',14,sub,'middle')
+   out+='</g>'
+   if(allowed){zone(l,y,w-118,63,'slot:'+i);zone(R-117,y,47,63,'rename:'+i);if(i)zone(R-70,y,70,63,'enable:'+i)}
+  })
+  txt(l,696,'In play, hold the switch and drag.',17,white);txt(l,723,'Release in the center to cancel.',16,sub)
+ }else{
+  title('Play options')
+  label(240,'THIS LAYOUT  /  '+slot().name)
+  toggle(277,'Automatic sprint','sprint',slot().sprint)
+  txt(l,315,'Hold the chosen input at 90% travel.',16,sub)
+  targets.forEach((k,i)=>pill(l+i%5*70,342+Math.floor(i/5)*50,63,43,k,'target:'+k,slot().target===k))
+  slider(470,'Camera sensitivity','sens',config.sensitivity,.3,3)
+  label(531,'RIGHT STICK MODE')
+  ;['swipe','fixed','floating','off'].forEach((k,i)=>pill(l+i*87,544,82,40,k[0].toUpperCase()+k.slice(1),'right:'+k,slot().right===k))
+  label(606,'LAYOUT FILE')
+  pill(l,620,165,42,'Import','import',false,'load');pill(l+178,620,166,42,'Export','export',false,'save')
+  txt(l,683,'Export saves all four layouts together.',14,sub)
+  pill(l,708,w,43,'Reset active layout','resetSlot')
+ }
+}
+function draw(){
+ zones=[]
+ out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' 800" font-family="-apple-system,system-ui,Arial,sans-serif"><defs><linearGradient id="mint" x2=".2" y2="1"><stop stop-color="#c7ffed"/><stop offset="1" stop-color="#58e2bf"/></linearGradient><linearGradient id="pearl" x2=".14" y2="1"><stop stop-color="#425767"/><stop offset=".42" stop-color="#273946"/><stop offset="1" stop-color="#20303c"/></linearGradient><linearGradient id="inspector"  x2=".25" y2="1"><stop stop-color="#284755"/><stop offset=".45" stop-color="#11202d"/><stop offset="1" stop-color="#112632"/></linearGradient><linearGradient id="glass" x2="0.2" y2="1"><stop stop-color="#c1deee" stop-opacity=".47"/><stop offset=".45" stop-color="#293844" stop-opacity=".52"/><stop offset="1" stop-color="#0a111d" stop-opacity=".5"/></linearGradient></defs>'
+ if(editing){
+  rect(0,0,W,H,0,'#07141f','none',1,.31)
+  if(drag&&!drag.slider){
+   const g=geometry(pick)
+   out+='<path d="M0 '+g.y+'H'+W+'M'+g.x+' 75V800" stroke="'+lime+'" stroke-dasharray="6 7" opacity=".56" fill="none"/>'
+  }
+ }
+ for(const k of ['LS',...keys.filter(k=>k!=='LS')])button(k)
+ if(editing){
+  rect(0,0,W,76,0,'#0c131c','none',1,.91)
+  const start=embedded?Math.max(68,55*H/Math.max(1,by('app').clientHeight)):22
+  const compact=W-start<1000
+  if(!compact){
+   txt(start,37,'Touch layout',21,white,'start',680)
+   txt(start+177,37,slot().name,Math.min(18,(W-start-861)*1.45/slot().name.length),lime,'start',600)
+  }
+  const edge=W-16
+  function historyPill(x,label,key,ok){
+   out+='<g opacity="'+(ok?1:.48)+'">'
+   pill(x,14,88,48,label,key);out+='</g>'
+  }
+  historyPill(edge-646,'Undo','undo',undoStack.length)
+  historyPill(edge-551,'Redo','redo',redoStack.length)
+  pill(edge-445,14,100,48,collapsed?'Show':'Hide','collapse')
+  pill(edge-338,14,110,48,side==='left'?'Panel →':'← Panel','flip')
+  pill(edge-211,14,96,48,'Cancel','cancel')
+  pill(edge-108,14,108,48,'Done','done',true,'check')
+  if(!collapsed)panel()
+ }else{
+  rect(24,22,212,48,24,'#071421','#92a5af',1,.82)
+  txt(48,46,'X360',18,lime,'start',800);txt(111,46,'TOUCH LAB',14,white,'start',650,'letter-spacing="1.5"')
+  pill(W-155,22,130,48,'Layout','edit',true,'edit');if(mac)pill(W-267,22,100,48,'Close','close')
+  if(!wheel&&!message){txt(W/2,46,slot().right==='swipe'?'Drag to move  /  Swipe to look':slot().right==='off'?'Drag to move':'Drag the right stick',17,white,'middle',550)}
+  if(wheel)wheelMenu()
+ }
+ if(message){let x=editing&&!collapsed?(side==='left'?(W+410)/2:(W-410)/2):W/2;rect(x-215,90,430,46,23,ink);txt(x,113,message,Math.min(17,690/message.length),lime,'middle',650)}
+ out+='</svg>';by('hud').innerHTML=out
+}
+function toast(m){message=m;clearTimeout(msgTimer);msgTimer=setTimeout(()=>{message='';draw()},2400);draw()}
+function resize(){const a=by('app');W=H*a.clientWidth/Math.max(a.clientHeight,1);const ratio=H/Math.max(a.clientHeight,1);hudInset=56*ratio;hh=800-hudInset;d=Math.min(clamp(a.clientHeight*.09,44,78)*ratio,hh*.137,W*.067);clearTouches();draw()}
+function clearTouches(){if(drag)recordChange(drag.before);down.clear();joy=cam=rightJoy=wheel=drag=null}
+function send(kind){window.webkit.messageHandlers.touch.postMessage({kind,config:clean(config)})}
+function save(){config=clean(config);saved=snapshot();if(mac){desktop('save');return}if(!embedded)try{localStorage.setItem('x360touch1',saved)}catch{toast('Use Export to keep a copy of your layout.')}}
+function nameBox(i){
+ const el=by('name');by('caption').textContent=i==null?'Button label · '+pick:'Direction · '+dirs[i];el.value=i==null?btn(pick).name||'':config.slots[i].name
+ by('prompt').style.display='flex';el.focus();el.select()
+ by('form').onsubmit=e=>{e.preventDefault();const before=snapshot();if(i==null)attr(pick,{name:el.value.trim()});else config.slots[i].name=el.value.trim()||names[i];recordChange(before);by('cancelName').click();draw()}
+}
+by('cancelName').onclick=()=>{by('name').blur();by('prompt').style.display='none'}
+function loadData(data){try{const before=snapshot();config=clean(data);recordChange(before);pick='RT';toast('Imported. Tap Done to keep changes.')}catch{toast('Invalid X360 layout. No changes made.')}}
+window.receiveLayout=loadData
+by('file').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>65536)throw Error();loadData(JSON.parse(await f.text()))}catch{toast('Choose a layout JSON under 64 KB.')}e.target.value=''}
+function action(id){
+ if(id==='undo')return restoreChange(undoStack,redoStack)
+ if(id==='redo')return restoreChange(redoStack,undoStack)
+ if(id==='collapse'){chooser='';collapsed=!collapsed;draw();return}
+ const before=snapshot()
+ const [a,b]=id.split(':'),i=Number(b),s=slot()
+ chooser=a==='choose'?b:''
+ if(a==='labels')config.labels=b
+ if(a==='input')attr(pick,{input:b})
+ if(a==='close'&&mac)desktop('close')
+ if(a==='edit'){undoStack.length=redoStack.length=0;collapsed=false;clearTouches();editing=true;tab=0;pick='RT';side='left';saved=snapshot()}
+ if(a==='done'||a==='cancel'){
+  if(a==='cancel')config=clean(JSON.parse(saved));else save()
+  clearTouches();if(embedded){send(a);return}editing=false
+ }
+ if(a==='flip'){collapsed=false;side=side==='left'?'right':'left'}
+ if(a==='tab')tab=i
+ if(a==='next'||a==='prev'){const k=keys.filter(x=>config.wheel||x!=='Switch');pick=k[(k.indexOf(pick)+(a==='next'?1:-1)+k.length)%k.length];side=geometry(pick).x<W*.5?'right':'left'}
+ if(a==='reset')delete s.buttons[pick]
+ if(a==='resetSlot')config.slots[config.active]={...fresh().slots[config.active],name:s.name,enabled:s.enabled}
+ if(a==='label')nameBox(null)
+ if(a==='icon')attr(pick,{icon:b})
+ if(a==='pedal'||a==='circle')attr(pick,{pedal:a==='pedal',shape:a==='pedal'?'auto':'circle'})
+ if(a==='shape')attr(pick,{shape:b==='pedal'?'auto':b,pedal:b==='pedal'})
+ if(a==='letter')attr(pick,{letter:btn(pick).letter===false})
+ if(a==='visible')attr(pick,{hidden:visible(pick)})
+
+ if(a==='right'){s.right=b;clearTouches()}
+ if(a==='wheel'){config.wheel=!config.wheel;if(!config.wheel){config.active=0;if(pick==='Switch')pick='RT'}}
+ if(a==='slot'&&config.slots[i].enabled)config.active=i
+ if(a==='rename')nameBox(i)
+ if(a==='enable'){
+  const v=config.slots[i];v.enabled=!v.enabled
+  if(!config.slots.slice(1).some(q=>q.enabled)){v.enabled=true;toast('Disable the switch for a single layout.')}
+  if(!v.enabled&&config.active===i)config.active=0
+ }
+ if(a==='target')s.target=b
+ if(a==='sprint')s.sprint=!s.sprint
+ if(a==='import')embedded?send('import'):mac?desktop('import'):by('file').click()
+ if(a==='export'){
+  if(embedded)send('export');else if(mac)desktop('export')
+  else{const u=URL.createObjectURL(new Blob([JSON.stringify(clean(config),null,2)],{type:'application/json'})),link=document.createElement('a');link.href=u;link.download='Touch-layout.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+ }
+ if(!['done','cancel','edit'].includes(a))recordChange(before)
+ draw()
+}
+function point(e){const r=by('hud').getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*800/r.height]}
+function move(e){
+ const [x,y]=point(e),id=e.pointerId
+ if(drag&&drag.id===id){
+  const t=drag
+  if(t.slider){
+   let f=clamp((x-t.l)/t.w,0,1);const range=(a,b)=>Math.round(100*(a+f*(b-a)))/100
+   if(t.slider==='sens')config.sensitivity=range(.3,3)
+   else attr(pick,{[t.slider]:t.slider==='alpha'?range(0,1):range(.55,2)})
+  }else if(Math.hypot(t.sx-x,t.sy-y)>2)attr(pick,{x:clamp((x-t.dx)/W,0,1),y:clamp((y-t.dy-hudInset)/hh,0,1)})
+ }else if(wheel?.id===id)wheel.index=direction(x-wheel.x,y-wheel.y)
+ else if(joy?.id===id){
+  const a=x-joy.x,b=y-joy.y,r=geometry('LS').w*.32,q=Math.hypot(a,b)
+  joy.dx=a/Math.max(r,q);joy.dy=b/Math.max(r,q);joy.sprint=slot().sprint&&q/r>=(joy.sprint?.75:.90)
+ }else if(rightJoy?.id===id){
+  const a=x-rightJoy.x,b=y-rightJoy.y,r=geometry('RS').w*.32,q=Math.hypot(a,b)
+  rightJoy.dx=a/Math.max(r,q);rightJoy.dy=b/Math.max(r,q)
+ }else if(cam?.id===id){
+  camX=clamp(camX+(x-cam.x)*.23*config.sensitivity,-32,32);camY=clamp(camY+(y-cam.y)*.23*config.sensitivity,-22,22)
+  cam.x=x;cam.y=y;by('art').style.transform='translate('+camX+'px,'+camY+'px) scale(1.12)'
+ }else return
+ draw()
+}
+by('hud').onpointerdown=e=>{
+ const [x,y]=point(e),id=e.pointerId
+ if(editing&&drag)return
+ const z=[...zones].reverse().find(t=>x>=t.x&&x<=t.x+t.w&&y>=t.y&&y<=t.y+t.h&&(editing||!t.id.startsWith('control:')||t.w!==t.h||btn(t.id.split(':')[1]).shape==='rounded'||Math.hypot(x-t.x-t.w/2,y-t.y-t.h/2)<=t.w/2))
+ try{by('hud').setPointerCapture(id)}catch{}
+ if(z){
+  const [kind,k]=z.id.split(':')
+  if(kind==='panel')return
+  if(kind==='slide'){drag={id,before:snapshot(),slider:k,l:z.x+6,w:z.w-12};move(e);return}
+  if(kind!=='control'){action(z.id);return}
+  if(editing){
+   const g=geometry(k);pick=k;tab=0;chooser='';drag={id,before:snapshot(),sx:x,sy:y,dx:x-g.x,dy:y-g.y}
+  }else if(k==='Switch'){if(!wheel)wheel={id,x,y,index:-1}}
+  else if(k==='RS'){if(!rightJoy){const g=geometry(k);rightJoy={id,x:slot().right==='fixed'?g.x:x,y:slot().right==='fixed'?g.y:y};move(e)}}
+  else if(k!=='LS')down.set(id,k)
+  else if(x<W/2&&!joy)joy={id,x,y};else if(x>=W/2&&!cam&&slot().right==='swipe')cam={id,x,y}
+ }else if(!editing){
+  if(x<W/2&&!joy)joy={id,x,y}
+  if(x>=W/2){if(slot().right==='swipe'&&!cam)cam={id,x,y};if(slot().right==='floating'&&!rightJoy)rightJoy={id,x,y}}
+ }
+ draw()
+}
+by('hud').onpointermove=move
+function end(e){
+ const id=e.pointerId;down.delete(id)
+ if(joy?.id===id)joy=null;if(cam?.id===id)cam=null;if(rightJoy?.id===id)rightJoy=null;if(drag?.id===id){recordChange(drag.before);drag=null}
+ if(wheel?.id===id){
+  if(e.type==='pointerup'){const [x,y]=point(e);wheel.index=direction(x-wheel.x,y-wheel.y)}
+  if(e.type==='pointerup'&&wheel.index>=0){config.active=wheel.index;save();clearTouches()}
+  wheel=null
+ }
+ draw()
+}
+by('hud').onpointerup=by('hud').onpointercancel=end
+window.onblur=()=>{clearTouches();draw()}
+window.onresize=resize
+if(embedded)by('art').hidden=true
+// SCENE
+resize()
+if(embedded && window.webkit?.messageHandlers?.touch && by('hud').innerHTML.includes('data-act="done"')){
+ window.webkit.messageHandlers.touch.postMessage({kind:'ready'})
+}
+</script></body></html>

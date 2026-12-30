@@ -1,0 +1,306 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>X360 Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--card:#191b1f;--line:#303237;--muted:#a0a4ad;--lime:#c4f76a;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif;color:#f4f5f6;letter-spacing:-.12px;-webkit-user-select:none}
+button,select{font:inherit;color:inherit;cursor:pointer;background:#25272c;border:1px solid #3b3d43;border-radius:9px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:550}
+button:hover:not(:disabled),select:hover{filter:brightness(1.18);border-color:#71747a}button:disabled,select:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid var(--lime)}button:active:not(:disabled){transform:scale(.985)}
+header,.flex,nav,.brand,.split,.inline{display:flex;align-items:center;gap:12px}header{border-bottom:1px solid #28292d;padding:0 3.5%;height:74px;background:#151619;justify-content:space-between}nav{gap:6px}.brand{font-size:19px;font-weight:690;letter-spacing:-.65px;gap:9px}.logo{width:34px;height:34px;color:var(--lime)}nav button,.quiet{border:0;background:none;color:var(--muted);font-size:13px}nav button.on{background:#2b2d31;color:white}.space{font-size:12px;color:#b8bbc0}.ico{width:17px;height:17px;display:block;flex:none}main{margin:0 auto;padding:28px 3.5% 22px;max-width:1420px}
+h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-1.1px;font-weight:650}h2{font-size:16px;font-weight:610;letter-spacing:-.3px}p,.sub{color:var(--muted);font-size:13px;line-height:1.5}p{margin-top:5px}.split{justify-content:space-between}.top{margin-bottom:22px}.layout{display:grid;grid-template-columns:1.16fr 1fr;gap:20px;align-items:stretch}.panel{border:1px solid var(--line);background:var(--card);border-radius:16px;overflow:hidden;min-width:0}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(113deg,#252d24 0%,#1b2625 60%,#172020);border-bottom:1px solid #3d4936;min-height:163px;display:flex;flex-direction:column;justify-content:center;gap:11px;padding:21px 24px}
+canvas{position:absolute;right:0;top:0;width:100%;height:100%;z-index:-1}
+.eyebrow{font-size:10.5px;font-weight:650;letter-spacing:1.55px;color:#aeb2ba;text-transform:uppercase}.hero .eyebrow{color:var(--lime)}#title{font-size:25px;letter-spacing:-.83px;font-weight:620;max-width:80%;line-height:1.14;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 2px 18px #0d1412}.hero p{color:#bdc9be;margin:0;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:currentColor}.good{color:var(--lime)}.bad{color:#ffb28b}.tag{font-size:12px;display:inline-flex;align-items:center;gap:7px;letter-spacing:.02px}
+.pad{padding:22px 24px}.field{margin:0 0 19px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.choices button{display:block;text-align:left;background:#202226;padding:14px;border-color:#36383d}.choices button.selected{background:#283125;border-color:#99c65b}.choices button.selected .radio{box-shadow:inset 0 0 0 3px #283125;background:var(--lime);border-color:var(--lime)}.radio{width:15px;height:15px;border:1.5px solid #7c8086;border-radius:50%}.choices .sub{display:block;font-weight:400;font-size:12px;margin-top:6px}.choices .selected .sub{color:#c3d3b2}.line{height:1px;background:var(--line);margin:18px 0}.jobs{font-size:13px;min-width:93px}.primary{background:var(--lime);color:#11150d;border:none;padding:14px;width:100%;font-size:15px;font-weight:650;margin-top:21px}.primary:hover:not(:disabled){filter:brightness(1.05)}.hint{font-size:12px;text-align:center;margin-top:11px;color:#a5a9b1;line-height:1.45}
+.side{display:flex;flex-direction:column}.steps{padding:16px 0 15px}.step{display:flex;gap:12px;align-items:center;position:relative;min-height:39px;font-size:13px;color:#aeb1b8}.step:before{content:'';border-left:1px solid #40444b;position:absolute;left:9px;bottom:50%;height:100%;z-index:0}.step:first-child:before{display:none}.circle{display:grid;place-items:center;width:19px;height:19px;background:var(--card);border:1px solid #46484d;color:#93969e;border-radius:50%;z-index:1;font-size:11px}.step.active{color:white;font-weight:600}.active .circle,.complete .circle{background:var(--lime);color:#161b14;border-color:var(--lime)}.step.complete{color:#dce1d7}.terminal{background:#111316;border:1px solid #2b2d32;border-radius:10px;overflow:hidden;flex:1;display:flex;flex-direction:column}.loghead{padding:10px 13px;background:#202226;font-size:12px;color:#d5d7dc}.loghead button{padding:0;font-size:12px}
+pre{font:11.5px/1.65 var(--mono);color:#b8c4b9;white-space:pre-wrap;overflow-wrap:anywhere;padding:13px;margin:0;overflow:auto;flex:1;height:116px;min-height:116px;max-height:202px;-webkit-user-select:text;user-select:text}
+#outcome{padding-top:12px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}#outcome:empty{display:none}
+.small{padding:7px 10px;font-size:12px}.group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.records{padding:0 22px}.record{padding:18px 0;border-top:1px solid var(--line);gap:15px}.record:first-child{border:none}.record span{overflow-wrap:anywhere}.record .sub{margin-top:4px;font-size:12px}.cardtitle{margin:22px 0 12px}.note{margin:18px 0 0;font-size:13px;color:#aeb2ba;line-height:1.5}.picker{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.path{font:11px/1.6 var(--mono);overflow-wrap:anywhere;-webkit-user-select:text}.meta{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#a8afb6;font-size:12px}.meta .quiet{margin-left:auto;padding:4px 0;font-size:12px}.meta .ico{width:15px}
+[hidden]{display:none!important}.right{margin-left:auto}#notice{margin:0 0 15px;font-size:13px;color:#f1d4a5;overflow-wrap:anywhere}#notice:empty{display:none}
+@media(max-width:1010px){.layout{gap:14px;grid-template-columns:1.1fr 1fr}.pad,.hero{padding:18px}.choices button{padding:11px}main{padding:20px 2.8%}.choices .sub{font-size:11px}.picker{max-width:144px}}
+@media(max-height:740px){header{height:60px}main{padding-top:17px}.top{margin-bottom:14px}.hero{min-height:124px;padding:15px 20px}.pad{padding:16px 20px}.step{min-height:32px}.steps{padding:10px 0}.line{margin:13px 0}.primary{margin-top:15px}.field{margin-bottom:13px}.meta{margin-top:10px}}
+#entryPanel{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:16px}
+#entryChoice{width:100%;margin-top:10px;min-width:0;text-overflow:ellipsis}
+#entryHint,#layoutHint{overflow-wrap:anywhere;font-size:12px}
+#disk{color:#f4bd85;font-size:12px;margin:10px 0 0}
+.layout>*{min-width:0}
+#touch{max-width:55%;font-size:13px}
+#appName{font:inherit;font-size:15px;color:white;background:#101114;border:1px solid #3b4043;border-radius:10px;padding:10px 12px;min-width:0;width:100%;margin-top:7px;user-select:text;-webkit-user-select:text}
+#appName:focus{outline:1px solid var(--lime)}
+#iconPick{width:68px;height:68px;flex:none;border-radius:16px;background-size:cover;background-position:center;padding:0;font-size:13px;color:var(--lime)}
+:root{--bg:#0d1014;--card:#171b21;--line:#2d333b;--muted:#a5afbd;--lime:#bcf886}
+body{background:radial-gradient(ellipse at 28% 0%,#17222a66,transparent 70%),var(--bg);min-height:100vh;font-size:13px}
+header{height:65px;padding:0 3.3%;background:#11151aed;border-color:#272c32;position:sticky;top:0;z-index:4;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.brand{font-size:18px;gap:8px}.brand .tag{color:#a5b6bf;font-size:11px;font-weight:500;margin-left:2px}nav{background:#0b0e12;border-radius:24px;padding:4px;border:1px solid #292f35;gap:2px}nav button,button,select{border-radius:24px;font-size:13px;padding:9px 14px;gap:7px}
+nav button{padding:8px 17px}nav button.on{background:#2c333c;box-shadow:0 1px 4px #0006,inset 0 1px #ffffff12}nav button.on svg{color:var(--lime)}
+.space{gap:7px}.space .ico{color:#9faeba}.logo{width:29px;height:29px}
+main{padding:22px 3.3% 15px;max-width:1350px}
+.top{margin-bottom:16px}h1{font-size:26px;letter-spacing:-.96px}h2,.identity label{font-weight:600;font-size:14px;letter-spacing:-.12px}
+button,select{background:#252b33;border-color:#39414b}select{padding:8px 11px;font-size:12px}button[data-action=inspect]{background:#e3ebf2;color:#121921;border-color:transparent;font-weight:620}
+.layout{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:18px;align-items:start}.panel{border-radius:21px;box-shadow:0 10px 25px #0001,inset 0 1px #ffffff04}
+.hero{background:linear-gradient(104deg,#1c302d,#122528 76%,#182e29);border-color:#31413e;padding:20px 24px;min-height:126px;gap:7px}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#162a29 2%,#162a29ab 42%,transparent 79%);z-index:-1}
+#title{font-size:24px;max-width:83%;overflow-wrap:anywhere}.hero p{font-size:12px;letter-spacing:.1px;color:#d0dbd7;text-shadow:0 1px 4px #000}.eyebrow{font-size:10px}
+.pad{padding:19px 22px}.identity{gap:14px}.line{margin:16px 0}
+#appName,#repair{appearance:none;font:inherit;color:#f7f8fc;background:#101419;border:1px solid #343b44;outline:0;border-radius:11px;padding:10px 12px;width:100%;min-width:0;margin-top:7px;user-select:text;-webkit-user-select:text}
+#appName:focus,#repair:focus,summary:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+#iconPick{width:61px;height:61px;border-radius:15px;border:1px dashed #627069;background-color:#222b2c}
+.choices button{border-radius:14px;background:#20262d;padding:12px 15px}.choices .sub{margin-top:3px}.choices button.selected{background:#263326;border-color:#88bc60}.radio{width:14px;height:14px}
+#touch{max-width:none}#designer{padding:8px 11px;font-size:12px}#designer .ico{width:14px;height:14px}#layoutHint{margin-top:7px}
+.side{gap:16px;position:sticky;top:80px}.file{gap:10px;margin-top:15px}.file p{font-size:12px;margin-top:2px}.file>span{background:#222d2a;padding:9px;border-radius:12px;color:var(--lime)}.file .ico{width:23px;height:23px}#fileName{display:block;overflow-wrap:anywhere;font-size:16px;letter-spacing:-.35px;font-weight:600}
+.primary{background:linear-gradient(115deg,#c6fc92,#a9f3a0);border-radius:30px;font-size:14px;padding:13px;margin-top:15px;box-shadow:inset 0 1px #ffffff66}.primary:disabled{opacity:.55}.hint{margin-top:9px}
+#status{border-radius:18px;font-size:12px;color:#b8c1cb;background:#282f38;padding:5px 11px}#status.good{color:var(--lime);background:#27372b}#status.bad{color:#ffbc93;background:#44312a}
+#stageSummary{margin-top:9px;color:#c7d0d7;font-size:12px}#stageSummary:empty{display:none}.steps{display:flex;gap:4px;padding:13px 0 15px}.step{background:#333c46;border-radius:9px;flex:1;min-height:5px}.step:before{display:none}.step.complete{background:var(--lime)}.step.active{background:#7cdcd1}
+.terminal{border:1px solid #30363f;border-radius:13px;background:#0e1217}.loghead{background:#222831;padding:9px 12px}.loghead .flex{gap:7px}.loghead .ico{width:15px}pre{min-height:114px;max-height:206px;font-size:11.5px;color:#b9cad5}
+summary{display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer;list-style:none;gap:8px}summary::-webkit-details-marker{display:none}summary:after{content:'';width:7px;height:7px;transform:rotate(45deg);border-bottom:1.5px solid #afb9c6;border-right:1.5px solid #afb9c6;margin:0 4px 4px 2px}details[open] summary:after{transform:rotate(225deg);margin-top:7px}summary span{margin-left:auto;font-weight:450;font-size:12px;color:var(--muted)}details .field{margin:16px 0 0}#repairHint,#probeHint{font-size:12px}
+.meta{margin-top:11px;justify-content:space-between}.meta .path{max-width:65%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.record>div{min-width:0;overflow-wrap:anywhere}.record button{flex:none}.record span{max-width:55%}.sub{font-size:12px}.record{padding:14px 0}
+@media(max-width:1000px){.pad{padding:16px}.layout{grid-template-columns:1.18fr 1fr;gap:14px}nav button{padding:8px 12px}.choices button{padding:10px}.brand .tag{display:none}#designer .ico{display:none}.meta .path{max-width:57%}}
+@media(max-height:750px){header{height:54px}.top{margin-bottom:11px}main{padding-top:13px}.hero{min-height:97px;padding:13px 19px}.pad{padding:14px 18px}.line{margin:12px 0}.side{top:64px;gap:12px}pre{min-height:90px;max-height:156px}.choices button{padding:9px 11px}.primary{margin-top:11px;padding:11px}#title{font-size:22px}.file{margin-top:9px}.meta{margin-top:8px}h1{font-size:23px}}
+@media(max-height:660px){.side{position:static}pre{min-height:65px}.line{margin:9px 0}.hero{min-height:86px;gap:4px}.steps{padding:10px 0}.pad{padding:11px 15px}}
+
+#iconPick{background-repeat:no-repeat}.identity label{display:block}.fileName{overflow-wrap:anywhere}
+@media(max-width:950px){.config .pad>.split{flex-wrap:wrap;gap:8px}.config #touch{max-width:148px}.config .flex{gap:8px}#designer{white-space:nowrap}.config h2{font-size:13px}}
+/* Glass surfaces stay inside the desktop editor. */
+:root{--lime:#91f5d8;--muted:#afc4d0;--line:#cdeeff28}
+body{min-height:100vh;background:radial-gradient(ellipse at 8% 9%,#17605f88,transparent 50%),radial-gradient(ellipse at 95% 65%,#2f416e88,transparent 55%),linear-gradient(145deg,#0e1c28,#09131f 67%,#081e24);background-attachment:fixed}
+header,.panel,nav{backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)}
+header{background:#091822a8;border-color:#bbfff220}
+nav{background:#06151d94;border:1px solid #beddee30;padding:4px;border-radius:34px}
+nav button:not(.on),button.quiet{background:none;border-color:transparent;box-shadow:none}
+nav button.on,#designer{background:linear-gradient(150deg,#b6f3ff33,#a0ffe510);box-shadow:inset 0 1px #e8ffff38,0 3px 7px #0003;color:#cefff2}
+.panel{border-radius:26px;background:linear-gradient(145deg,#d0fff912,transparent 44%),#122230ae;border-color:#cbefff30;box-shadow:inset 0 1px #ffffff22,0 13px 34px #0002}
+.hero{background:linear-gradient(109deg,#143537,#185766 65%,#234569);border-color:#cff8ff31}
+.hero:after{background:linear-gradient(90deg,#103438ef,#112f3790 58%,transparent)}
+button,select{background:linear-gradient(170deg,#3954659e,#243b509e);border-color:#cbefff38;box-shadow:inset 0 1px #ffffff1a;transition:filter .14s ease,border-color .14s ease}
+#appName,#repair,.terminal{border-radius:16px;background:#05131e99;border-color:#cdefff29}
+.loghead{background:#d5efff0e}
+.choices button{background:#0c192a66;border-radius:19px}.choices button.selected{border-color:#78f2d4aa;background:linear-gradient(120deg,#51edcc24,#77c1ed12)}
+.primary{background:linear-gradient(164deg,#c0ffed,#62eace 63%,#59cfd9);color:#06232a;border:1px solid #bcfff2;box-shadow:inset 0 1px #ffffffa1,0 4px 24px #45e7ca24}
+#status.good,.file>span{background:#63efdc1f;color:var(--lime)}
+#iconPick{background-color:#12313e;border-color:#99dacc92;background-image:none}
+@media(prefers-reduced-transparency:reduce){header,nav,.panel{backdrop-filter:none;-webkit-backdrop-filter:none;background:#142531}}
+@media(max-width:880px){header{gap:5px;padding:0 2%}nav button{padding:8px}.space{font-size:11px}}
+</style></head><body>
+<header><div class="brand"><svg class="logo" viewBox="0 0 36 36" fill="currentColor"><path d="M1 5h10l23 26H24zM24 5h10L22 18l-5-6zM1 31l12-13 5 6-7 7z"/></svg>X360 Studio <span class="tag good">0.8 RC 2</span></div>
+<nav><button class="on" data-tab="build" data-icon="box">Build</button><button data-tab="history" data-icon="history">History</button><button data-tab="setup" data-icon="settings">Setup</button></nav>
+<div class="flex space"><span data-icon="disk"></span><span id="free">Checking disk…</span></div></header>
+<main><div id="notice" role="status"></div>
+<section id="build">
+<div class="split top"><div><h1>Build for iOS</h1></div><div class="group"><select id="picker" aria-label="Recent projects" class="picker" hidden></select><button data-icon="folder" data-action="inspect">Choose game</button></div></div>
+<div class="layout"><div class="panel config"><div class="hero"><canvas id="terrain"></canvas><div class="eyebrow" id="tag">Source</div><div id="title">Choose a game</div><p id="details">Open an extracted folder or ISO.</p></div>
+<div class="pad">
+<div id="entryPanel" hidden><div class="split"><h2>Launch executable</h2><span class="tag good" id="entryCount"></span></div>
+<select id="entryChoice" aria-label="Launch executable"></select><p id="entryHint"></p></div>
+<div class="flex identity"><button type="button" id="iconPick" title="Choose a PNG or JPEG" aria-label="Choose app icon">+ Icon</button>
+<div style="flex:1;min-width:0"><label for="appName">App name</label><input id="appName" maxlength="80" placeholder="Game name" autocomplete="off"></div><button class="small" id="clearIcon" hidden>Remove icon</button></div>
+<div class="line"></div>
+<div class="split"><h2>CPU optimization</h2><span class="sub" id="targetHint">iPhone and iPad</span></div>
+<div class="choices"><button data-opt="O1"><div class="split">O1 · Baseline<i class="radio"></i></div><span class="sub">Try if O2 fails</span></button><button class="selected" data-opt="O2"><div class="split">O2 · Optimized<i class="radio"></i></div><span class="sub">Recommended first test</span></button></div>
+<div class="line"></div><div class="split"><h2>Touch controls</h2><div class="flex"><select id="touch" aria-label="Touch controls"><option value="slots">Studio Touch</option><option value="original">Original overlay</option></select><button id="designer" data-icon="tune">Edit layout</button></div></div>
+<p id="layoutHint"></p>
+<div class="line"></div>
+<details id="advanced"><summary>Build options <span id="advSummary"></span></summary>
+<div class="split field"><div><h2>Parallel jobs</h2><p>Mac compilation only</p></div><select class="jobs" id="jobs" aria-label="Parallel jobs"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div>
+<div id="diagnosticRow" hidden class="field"><div class="split"><h2>Trial mode</h2><select id="diagnostic" aria-label="Trial mode"><option value="standard">Standard</option><option value="probe">Diagnostic</option><option value="single">Diagnostic · single pass</option></select></div><p id="probeHint" hidden>Separate diagnostic app ID. Diagnostic modes include local file hashes for transfer checks. Use the in-game settings to switch renderers.</p></div>
+<div id="repairRow" hidden class="field"><div class="split"><h2><label for="repair">Compatibility repair</label></h2><button id="loadRepair" class="small" hidden>Use saved</button></div><input id="repair" maxlength="4096" placeholder="Optional: 0x12345678 or crash error" autocomplete="off"><p id="repairHint">Experimental. Only existing internal labels accepted. Leave empty for an unchanged trial.</p></div>
+</details>
+<div id="disk" hidden></div>
+</div></div>
+<div class="side">
+<div class="panel pad output"><div class="split"><h2>Output</h2><span class="sub" id="deployment">iOS 26+ · arm64</span></div>
+<div class="flex file"><span data-icon="phone"></span><div style="min-width:0"><b id="fileName">Game.ipa</b><p>Unsigned IPA · Separate game data</p></div></div>
+<button class="primary" id="make" data-action="build" data-icon="play" disabled><span id="makeLabel">Build test IPA</span></button>
+<div class="hint" id="hint" role="status">Choose a game to start.</div></div>
+<div class="panel pad activity"><div class="split"><h2>Build activity</h2><span class="tag" id="status">Idle</span></div>
+<div id="stageSummary" aria-live="polite"></div><div class="steps" id="steps"></div>
+<div class="terminal"><div class="split loghead"><div class="flex" data-icon="terminal">Output</div><button class="quiet" data-action="logs" data-icon="folder">Logs</button></div><pre id="log" tabindex="0">Waiting for a build.</pre></div><div id="outcome" role="status"></div>
+<button class="small" id="reveal" hidden style="margin-top:12px" data-icon="folder">Show output in Finder</button>
+</div></div></div>
+<div class="meta"><span id="sourcePath" class="path"></span><div class="group"><button class="quiet" id="showData" data-icon="folder">Show game data</button><button class="quiet" data-action="builds" data-icon="folder">Builds folder</button></div></div></section>
+<section id="history" hidden><div class="split top"><h1>Build history</h1><button data-icon="folder" data-action="compare">Inspect earlier build</button></div>
+<div id="reference" class="panel pad" hidden></div>
+<p class="note" style="margin:0 0 15px">Compare the CPU flags recorded in Ninja with the setting requested from CMake. Select the earlier project or its build-ios folder.</p>
+<div class="panel records" id="records"></div></section>
+<section id="setup" hidden><div class="split top"><h1>Workspace</h1><button data-action="doctor" data-icon="history">Run checks</button></div>
+<div class="layout"><div class="panel pad"><div class="split"><h2>Last dependency check</h2><button class="small" data-action="reports">Reports</button></div><div id="checks" style="margin-top:13px"></div></div>
+<div><div class="panel pad"><div class="split"><h2>Adapters</h2><button class="small" data-action="recipe" data-icon="plus">Install recipe</button></div><div id="profiles" style="margin-top:12px"></div><p>Try automatic build compiles one selected executable at a time. Use reviewed source recipes only. An installer can run code and fetch additional files.</p></div>
+<p class="note path">~/X360-Toolkit-Workspace-v02/</p><p>Existing adapters and build history are shared with the command-line toolkit.</p><div class="group" style="margin-top:12px"><button class="small" data-action="adapters">Adapters folder</button><button class="small" data-action="recipe-work">Recipe logs</button></div></div></div></section></main>
+<script>
+const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)]
+const paths={phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M10 18h4',tune:'M8 6h8M8 18h8M6 8v8M18 8v8M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4z',folder:'M3 7V5a1 1 0 0 1 1-1h6l2 3h8a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7h15',box:'M12 2 3 7v10l9 5 9-5V7L12 2Zm-9 5 9 5 9-5M12 12v10M8 5l9 5',disk:'M3 14 6 5h12l3 9v5H3v-5Zm0 0h18m-4 2.5h1m-4 0h.1',terminal:'m4 6 6 6-6 6m9-1h7',play:'M6 4v16l14-8z',history:'M3 5v6h6M3 11a9 9 0 1 1 2 7m7-11v6l4 2',settings:'M3 6h5m4 0h9M3 18h9m4 0h5M8 4h4v4H8zm4 12h4v4h-4z',plus:'M12 4v16M4 12h16'}
+all('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin','<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="'+paths[el.dataset.icon]+'"/></svg>'))
+const canvas=$('terrain'),c=canvas.getContext('2d')
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w)return
+ canvas.width=w*2;canvas.height=h*2;c.scale(2,2)
+ for(let i=0;i<60;i++){
+ const t=i/59,grad=c.createLinearGradient(w*.22,0,w,0)
+ grad.addColorStop(0,'#77d5ff00');grad.addColorStop(.42,'#5ae7eb48');grad.addColorStop(.82,t<.52?'#c2ff85ca':'#62e8da93');grad.addColorStop(1,'#9cffbc30')
+ c.strokeStyle=grad;c.lineWidth=.88;c.beginPath()
+ for(let x=0;x<=w;x+=1){let u=x/w;let y=h*(.64+.68*t+Math.sin(u*12+t*3.6)*.25-.72*Math.exp(-Math.pow((u-.8+.09*t)*7,2))+.03*Math.sin(u*22+t*2))
+ c.lineTo(x,y)}c.stroke()}
+}
+new ResizeObserver(draw).observe(canvas);draw()
+const target='ios';let preparation='',warning='',trialMode=false;let state={games:[],history:[]},current='',opt='O2',busy='',step=-1,success=false,folder='',problems=[],error='',lastAction='',startTime=0
+const stages=['staging','verify-adapter-binaries','codegen','configure','compile','package'],labels=['Stage project','Verify libraries','Generate C++','Configure iOS target','Compile application','Package IPA']
+function steps(){
+ const track=trialMode?['Prepare template',...labels]:labels
+ $('stageSummary').textContent=success?'All stages complete':step>=0?('Step '+(step+1)+' of '+track.length+' · '+track[step]):busy&&['trial','build'].includes(busy)?'Preparing build…':''
+ $('steps').replaceChildren(...track.map((v,i)=>{let d=document.createElement('div');let done=i<step||success;d.className='step '+(done?'complete':(i===step?'active':''));d.title=v;d.setAttribute('aria-label',v);return d}))
+}
+function optionsSummary(){
+ $('advSummary').textContent=[$('jobs').value+' jobs',!$('diagnosticRow').hidden?({standard:'Standard',probe:'Diagnostic',single:'Single pass'})[$('diagnostic').value]:'',!$('repairRow').hidden&&$('repair').value.trim()?'Repair on':''].filter(Boolean).join(' · ')
+}
+$('jobs').onchange=optionsSummary
+function tab(id){all('section').forEach(s=>s.hidden=s.id!==id);all('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));draw()}
+all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
+function send(x){if(window.webkit?.messageHandlers?.studio)window.webkit.messageHandlers.studio.postMessage(x);else{receive({event:'error',message:'Open the installed X360 Studio app to use this feature.'});receive({event:'done',code:1})}}
+function show(item,sub=''){send({action:'show',item,sub})}
+function log(s){let node=$('log');node.textContent=(node.textContent+s+'\n').slice(-12000);node.scrollTop=node.scrollHeight}
+let choice='',chosen=null,layoutChoice='',previousProject='',repairKey=''
+$('entryChoice').onchange=()=>{choice=$('entryChoice').value;problems=problems.filter(x=>/prerequisites/i.test(x));reset();select()}
+$('designer').onclick=()=>send({action:'designer',fingerprint:chosen?.sha256||state.games.find(g=>g.path===current)?.fp||''})
+$('repair').value='';$('repair').oninput=()=>{reset();optionsSummary()};$('loadRepair').onclick=()=>{const g=state.games.find(g=>g.path===current);$('repair').value=(chosen?.repair||g?.repair||[]).join(', ');reset();optionsSummary()};
+$('diagnostic').onchange=()=>{reset();select()}
+$('touch').onchange=()=>{layoutChoice=$('touch').value;reset();select()}
+let customIcon=false
+function setIcon(url){
+ customIcon=!!url
+ $('iconPick').style.backgroundImage=url?'url('+url+')':'none'
+ $('iconPick').textContent=url?'':'+ Icon'
+ $('clearIcon').hidden=!url
+}
+$('iconPick').onclick=()=>{if(!busy)send({action:'pickIcon'})}
+$('clearIcon').onclick=()=>{setIcon('');reset()}
+const fileTitle=()=>($('appName').value.trim()||current.split('/').pop()||'Game').replace(/[\\/:*?"<>|]/g,'-').replace(/^\.+|\.+$/g,'').trim().slice(0,80)||'Game'
+const extension=()=>'.ipa'
+$('appName').oninput=()=>{reset();$('fileName').textContent=fileTitle()+extension()}
+function select(){
+ const g=state.games.find(g=>g.path===current),entries=g?.entries||[]
+ if(previousProject!==current){$('advanced').open=false;choice='';layoutChoice='';previousProject=current;$('diagnostic').value='standard';setIcon('');$('appName').value=g?.title||current.split('/').pop()||''}
+ $('entryPanel').hidden=!g?.multi
+ chosen=g?.multi?entries.find(e=>e.path===choice&&e.sha256):null
+ const pending=!!g?.multi&&!chosen
+ const registered=chosen?chosen.registered:g?.registered
+ const trial=chosen?!registered:g?.trial
+ const fp=chosen?.sha256||g?.fp||'',rk=current+'|'+fp+'|'+pending
+ if(repairKey!==rk){$('repair').value='';repairKey=rk}
+ $('repairRow').hidden=!trial||pending
+ $('repair').disabled=!!busy||!trial||pending
+ $('loadRepair').hidden=!(chosen?.repair||g?.repair||[]).length
+ $('loadRepair').disabled=!!busy||!trial||pending
+ $('diagnosticRow').hidden=!trial||pending
+ if(!trial||pending)$('diagnostic').value='standard'
+ $('probeHint').hidden=$('diagnostic').value==='standard'
+ if(g?.multi){
+  $('entryCount').textContent=entries.length?entries.length+' found':'Rescan required'
+  const options=entries.map((e,i)=>{
+   const o=new Option(e.path+' · '+(e.size/1e6).toFixed(2)+' MB'+(!e.sha256?' · unavailable':i===0?' · original entry':''),e.path)
+   o.disabled=!e.sha256;return o
+  })
+  $('entryChoice').replaceChildren(new Option('Choose one executable…',''),...options)
+  $('entryChoice').value=chosen?.path||''
+  $('entryHint').textContent=!entries.length?'Click Choose game and select this folder again to scan the executables.':pending?'Start with the original default.xex. Only one file will be compiled.':chosen.path+' will be staged as default.xex. Other executables stay untouched. Switching between executables may fail.'+(chosen.path!=='default.xex'?' This requires a separate device data copy using the chosen file as default.xex.':'')
+ }
+ if(!busy||busy==='inspect'||busy==='state'){trialMode=!!trial;steps()}
+ $('fileName').textContent=g?fileTitle()+extension():'Game.ipa'
+ for(const id of ['appName','iconPick','clearIcon'])$(id).disabled=!!busy||!g
+ $('touch').value=layoutChoice||'slots'
+ $('layoutHint').textContent=$('touch').value==='slots'?'Edit now or tap Layout in the game.':'Keep the controls provided by this adapter.'
+ $('designer').hidden=$('touch').value!=='slots'
+ $('deployment').textContent='iOS 26.0+ · arm64'
+ $('targetHint').textContent='iPhone + iPad'
+ $('touch').disabled=!!busy
+ $('designer').disabled=!!busy||!g||pending||!g?.exists
+ $('disk').hidden=!(g&&state.free<30)
+ $('disk').textContent=state.free+' GB free. A large build may run out of space.'
+ $('makeLabel').textContent=pending?'Choose an executable':trial?'Try automatic build':'Build test IPA'
+ $('picker').value=current
+ $('title').textContent=g?.title||'No game selected'
+ $('tag').textContent=g?(pending?'Multiple executables':registered?'Adapter registered':trial?'Automatic trial':'Custom recipe needed'):'Source'
+ $('details').textContent=g?g.size+' GB   ·   '+g.files+' files   ·   '+(chosen?.sha256||g.fp).slice(0,12):'Open an extracted folder or ISO.'
+ $('sourcePath').textContent=g?.path||''; $('sourcePath').title=g?.path||''
+ $('showData').disabled=!g?.exists
+ const blockers=[...problems]
+ if(g&&trial&&state.readiness?.length)blockers.push(state.readiness[0]+' See Setup.')
+ $('make').disabled=!!busy||pending||!(registered||trial)||!g?.exists||blockers.length>0
+ $('hint').textContent=busy&&['build','trial'].includes(busy)?'Keep this window open until the build finishes.':!g?'Choose a game to start.':!g.exists?'Folder unavailable. Choose the game again.':blockers.length?blockers.join(' '):pending?'Choose the launch executable above.':trial?'Experimental build. Test on your device.':!registered?'Install a matching recipe in Setup.':opt==='O2'?'Ready to build with this adapter.':'O1 uses a separate test app ID.'
+ all('[data-opt]').forEach(b=>{b.classList.toggle('selected',b.dataset.opt===opt);b.setAttribute('aria-pressed',b.dataset.opt===opt)})
+ all('[data-opt],select,[data-action="inspect"],[data-action="compare"],[data-action="recipe"],[data-action="doctor"]').forEach(b=>b.disabled=!!busy)
+ $('touch').disabled=!!busy
+ optionsSummary()
+}
+function reset(){preparation='';warning='';step=-1;success=false;$('reveal').hidden=true;$('outcome').textContent='';$('log').textContent='';$('status').textContent='Idle';$('status').className='tag';steps()}
+$('picker').onchange=()=>{current=$('picker').value;problems=[];reset();select()}
+all('[data-opt]').forEach(b=>b.onclick=()=>{if(opt!==b.dataset.opt){opt=b.dataset.opt;reset();select()}})
+function row(target,title,sub,extra){
+ const r=document.createElement('div'),left=document.createElement('div'),s=document.createElement('div')
+ r.className='split record';left.textContent=title;s.className='sub';s.textContent=sub;left.append(s);r.append(left);if(extra)r.append(extra);target.append(r)
+}
+function text(v,cls=''){let s=document.createElement('span');s.className=cls;s.textContent=v;return s}
+function flags(o){let parts=Object.entries(o?.compiler_flags||{}).map(([name,n])=>name+' × '+n);return 'CMake '+(o?.REXGLUE_RECOMP_OPTIMIZATION||'unknown')+' · CPU rules '+(parts.join(', ')||'unconfirmed')+' · iOS '+(o?.CMAKE_OSX_DEPLOYMENT_TARGET||'unknown')}
+function render(m){
+ state=m;$('free').textContent=m.free+' GB free'
+ if(!m.games.some(g=>g.path===current))current=m.games[0]?.path||''
+ $('picker').replaceChildren(...m.games.map(g=>new Option(g.title+(m.games.filter(o=>o.title===g.title).length>1?' · '+g.fp.slice(0,8):''),g.path)));$('picker').hidden=m.games.length<2
+ $('records').replaceChildren();if(!m.history.length)row($('records'),'No builds yet','Completed and failed attempts appear here.')
+ m.history.forEach(o=>{let b=document.createElement('button');b.className='small';b.textContent=o.app?'Show Mac app':o.ipa?'Show IPA':'Show log';b.onclick=()=>show('builds',o.folder);row($('records'),o.title+(o.entry?' · '+o.entry:'')+' · '+o.date,(o.experimental?'Trial · ':'')+(o.target==='mac'?'macOS · ':'iOS · ')+(o.mode&&o.mode!=='standard'?o.mode+' · ':'')+(o.failed||o.status)+(o.layouts?' · '+o.layouts:'')+' · '+flags(o.config)+(o.startup?' · Startup: '+o.startup:''),b)})
+ $('checks').replaceChildren();if(m.readiness?.length)row($('checks'),'Automatic trials need setup',m.readiness.join(' '),text('Review','bad'));Object.entries(m.checks).forEach(([k,v])=>row($('checks'),k,'',text(v?(v===true?'Found':v):'Check',v?'good':'bad')))
+ $('profiles').replaceChildren();m.profiles.forEach(o=>row($('profiles'),o.title,o.id,text(o.status==='adapter_registered'?'Registered':'Draft',o.status==='adapter_registered'?'good':'bad')))
+ if(!m.profiles.length)row($('profiles'),'No registered adapters','Automatic trials can run without a custom adapter.')
+ select()
+}
+function localAdvice(){
+ const last=$('log').textContent.toLowerCase()
+ if(/no space left|disk full/.test(last))return 'Free space on the Mac and retry. Keep your workspace dependencies, game data and saves.'
+ if(/could not resolve host|failed to connect|unable to access|rpc failed/.test(last))return 'The source download failed. Check GitHub connectivity and retry.'
+ if(/shared runtime cache changed/.test(last))return 'Quit Studio, move the shared folder from the indicated cache to a backup, then retry.'
+ if(/could not confirm o2/.test(last))return 'Select Baseline · O1 and retry. Studio could not verify the O2 compiler setting.'
+ if(/graphics base|run fresh dependency/.test(last))return 'Run Engine/Fresh-Setup.command with the graphics build enabled, then run checks in Setup.'
+ if(/multiple executable/.test(last))return 'Rescan with Choose game and select one executable.'
+ if(/input changed|file changed|executable changed|executable list changed|available xex2/.test(last))return 'Choose the game folder again. The executable changed since inspection.'
+ if(preparation)return 'Preparation stopped. Open Logs and check the first error in Prepare.log.'
+ if(last.includes('codegen')||last.includes('analysis failed'))return 'Code generation stopped. Check Build.log for the first error. A custom recipe may be required.'
+ return 'Open Logs and check the first error in the latest run. If O2 compilation failed, try O1.'
+}
+function run(action){
+ if(action==='build'&&$('make').disabled)return
+ if(action==='build'&&trialMode)action='trial'
+ if(action==='logs'&&lastAction==='trial')return folder?show('builds',folder):show('recipe-work',preparation)
+ if(action==='logs')return show(lastAction==='recipe'?'recipe-work':lastAction==='build'?'builds':'reports',lastAction==='build'?folder:'')
+ if(['builds','reports','recipe-work','adapters','extracted'].includes(action))return show(action)
+ if(busy)return
+ $('notice').textContent='';busy=action;error='';lastAction=action;startTime=Date.now()
+ if(action!=='compare'&&action!=='state'){tab('build');reset();folder='';problems=[];$('status').textContent='Working…';log(({trial:'Checking input and preparing an isolated trial…',build:'Checking input…',inspect:'Inspecting project…',doctor:'Checking toolchain…',recipe:'Preparing recipe…'})[action])}
+ select();send({action,path:current,opt,jobs:$('jobs').value,entry:chosen?.path||'',fingerprint:chosen?.sha256||'',layout:$('touch').value,appName:fileTitle(),diagnostic:action==='trial'?$('diagnostic').value:'standard',repair:action==='trial'?$('repair').value:'',repairFingerprint:chosen?.sha256||state.games.find(g=>g.path===current)?.fp||'',customIcon,target})
+}
+all('[data-action]').forEach(b=>b.onclick=()=>run(b.dataset.action))
+$('reveal').onclick=()=>show('builds',folder)
+$('showData').onclick=()=>{if(current)send({action:'showData',path:current})}
+setInterval(()=>{if(busy && !['state','compare'].includes(busy)){let t=Math.floor((Date.now()-startTime)/1000);$('status').textContent='Running · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}},1000)
+window.receive=m=>{
+ if(m.event==='icon'){setIcon(m.url);reset();return}
+ if(m.event==='state'){if(busy==='doctor'||busy==='recipe')problems=[];render(m)}
+ if(m.event==='log')log(m.lines.join('\n'))
+ if(m.event==='preparation')preparation=m.folder
+ if(m.event==='warning')warning=[warning,m.message].filter(Boolean).join(' ')
+ if(m.event==='stage'&&m.value!=='failed'&&m.value!=='archive-verified'){if(m.value!=='template')preparation='';step=trialMode?['template',...stages].indexOf(m.value):stages.indexOf(m.value);steps()}
+ if(m.event==='imported'){if(busy==='inspect'){choice='';layoutChoice=''}current=m.path;problems=m.blockers||[]}
+ if(m.event==='reference'){const r=$('reference');r.hidden=false;r.replaceChildren(text('Earlier build','good'));row(r,m.config.directory,flags(m.config));r.style.marginBottom='18px'}
+ if(m.event==='error'){error=m.message;$('notice').textContent=error}
+ if(m.event==='result'){folder=m.folder;if(!m.ok){success=false;if(!error)error=localAdvice()}}
+ if(m.event==='cancel'){busy='';reset();select();$('notice').textContent='Cancelled. No command started.'}
+ if(m.event==='done'){
+   let a=busy;busy='';select()
+   if(a==='state'||a==='compare'){if(m.code&&!error)$('notice').textContent=$('log').textContent.slice(-450);return}
+   if(a==='doctor'&&!m.code&&!error){tab('setup');$('notice').textContent=state.readiness?.length?'Setup needs attention. '+state.readiness.join(' · '):'Dependency checks complete.'}
+   if(a==='inspect'&&trialMode&&state.readiness?.length&&!m.code)error=state.readiness[0]+' See Setup.'
+   let ok=!m.code&&!error&&!problems.length&&!(a==='doctor'&&state.readiness?.length)
+   success=ok&&(a==='build'||a==='trial')&&!!folder
+   $('status').className='tag '+(ok?'good':'bad')
+   $('status').textContent=success?'Archive verified':ok?'Complete':'Needs attention'
+   $('outcome').textContent=error||problems.join(' ')||(m.code?(/can't open file.*studio.py/.test($('log').textContent)?'Engine unavailable. Quit Studio and reinstall 0.8.0-rc2.':localAdvice()):success?(warning||'IPA ready for signing and device testing.'):a==='recipe'?'Adapter registered. Select the matching input.':a==='doctor'?'See Setup for the updated results.':a==='inspect'&&!$('entryPanel').hidden?'Choose the executable to try. Only that file goes through code generation.':a==='inspect'&&trialMode?'Ready to try the generic template. No external profile is required.':'')
+   $('reveal').hidden=!success;steps()
+ }
+}
+steps();run('state')
+</script></body></html>

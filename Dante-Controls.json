@@ -1,0 +1,176 @@
+{
+  "format": "X360Touch1",
+  "active": 0,
+  "wheel": false,
+  "sensitivity": 1,
+  "slots": [
+    {
+      "name": "Combat",
+      "enabled": true,
+      "sprint": false,
+      "target": "L3",
+      "right": "fixed",
+      "buttons": {
+        "LS": {
+          "name": "Move",
+          "icon": "",
+          "x": 0.145,
+          "y": 0.79,
+          "size": 1.03,
+          "shape": "circle",
+          "alpha": 0.82
+        },
+        "RS": {
+          "name": "Dodge",
+          "icon": "",
+          "x": 0.68,
+          "y": 0.81,
+          "size": 1.14,
+          "shape": "circle",
+          "alpha": 0.82
+        },
+        "LT": {
+          "name": "Block",
+          "icon": "shield",
+          "x": 0.115,
+          "y": 0.35,
+          "size": 1.0,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "LB": {
+          "name": "Magic",
+          "icon": "flame",
+          "x": 0.115,
+          "y": 0.52,
+          "size": 1.0,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "RT": {
+          "name": "Grab",
+          "icon": "hand",
+          "x": 0.7,
+          "y": 0.16,
+          "size": 1.0,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "RB": {
+          "name": "Interact",
+          "icon": "use",
+          "x": 0.89,
+          "y": 0.16,
+          "size": 1.0,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "Y": {
+          "name": "Heavy",
+          "icon": "blade",
+          "x": 0.85,
+          "y": 0.35,
+          "size": 1.04,
+          "shape": "circle",
+          "alpha": 0.82
+        },
+        "X": {
+          "name": "Light",
+          "icon": "blade",
+          "x": 0.76,
+          "y": 0.49,
+          "size": 1.04,
+          "shape": "circle",
+          "alpha": 0.82
+        },
+        "B": {
+          "name": "Holy Cross",
+          "icon": "cross",
+          "x": 0.94,
+          "y": 0.49,
+          "size": 1.04,
+          "shape": "circle",
+          "alpha": 0.82
+        },
+        "A": {
+          "name": "Jump",
+          "icon": "jump",
+          "x": 0.85,
+          "y": 0.63,
+          "size": 1.04,
+          "shape": "circle",
+          "alpha": 0.82
+        },
+        "View": {
+          "name": "Options",
+          "icon": "",
+          "x": 0.07,
+          "y": 0.08,
+          "size": 0.8,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "Menu": {
+          "name": "Pause",
+          "icon": "pause",
+          "x": 0.5,
+          "y": 0.08,
+          "size": 0.8,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "Combo": {
+          "name": "Redemption",
+          "icon": "bolt",
+          "x": 0.48,
+          "y": 0.87,
+          "size": 1.08,
+          "shape": "pill",
+          "alpha": 0.82
+        },
+        "L3": {
+          "hidden": true
+        },
+        "R3": {
+          "hidden": true
+        },
+        "\u2191": {
+          "hidden": true
+        },
+        "\u2193": {
+          "hidden": true
+        },
+        "\u2190": {
+          "hidden": true
+        },
+        "\u2192": {
+          "hidden": true
+        }
+      }
+    },
+    {
+      "name": "Alt 1",
+      "enabled": false,
+      "sprint": false,
+      "target": "L3",
+      "right": "swipe",
+      "buttons": {}
+    },
+    {
+      "name": "Alt 2",
+      "enabled": false,
+      "sprint": false,
+      "target": "L3",
+      "right": "swipe",
+      "buttons": {}
+    },
+    {
+      "name": "Alt 3",
+      "enabled": false,
+      "sprint": false,
+      "target": "L3",
+      "right": "swipe",
+      "buttons": {}
+    }
+  ]
+}

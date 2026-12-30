@@ -1,0 +1,36 @@
+name: Studio checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: Select an installed Xcode with an iOS 26 or newer SDK
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          for dev in /Applications/Xcode.app/Contents/Developer /Applications/Xcode_*.app/Contents/Developer; do
+            sdk=$(DEVELOPER_DIR="$dev" xcrun --sdk iphoneos --show-sdk-version 2>/dev/null || true)
+            if [[ "${sdk%%.*}" =~ ^[0-9]+$ ]] && [[ "${sdk%%.*}" -ge 26 ]]; then
+              echo "DEVELOPER_DIR=$dev" >> "$GITHUB_ENV"
+              exit 0
+            fi
+          done
+          echo "Runner needs iOS SDK 26 or newer."
+          exit 1
+      - run: bash verify.sh
